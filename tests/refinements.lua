@@ -304,6 +304,24 @@ local ok, err = xpcall(function()
     keys 'p'
     local hl_ns = vim.api.nvim_get_namespaces()['nvim.hl.events']
     assert(hl_ns and #vim.api.nvim_buf_get_extmarks(0, hl_ns, 0, -1, {}) > 0, 'TextPutPost did not highlight pasted text')
+    -- Search-then-replace with multicursors: `*` then `<leader>sn` edits live and cleans up on first <Esc>.
+    vim.o.clipboard = ''
+    vim.fn.setreg('"', 'KEEP_CLIP')
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'foo bar foo', 'baz foo qux' })
+    vim.api.nvim_win_set_cursor(0, { 1, 0 })
+    keys '* snNEW<Esc>'
+    vim.wait(50, function() return false end)
+    equal(vim.api.nvim_buf_get_lines(0, 0, -1, false), { 'NEW bar NEW', 'baz NEW qux' })
+    equal(#vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, {}), 0)
+    equal(vim.v.hlsearch, 0)
+    equal(vim.fn.getreg '"', 'KEEP_CLIP')
+    keys 'u'
+    equal(vim.api.nvim_buf_get_lines(0, 0, -1, false), { 'foo bar foo', 'baz foo qux' })
+    keys '*ggV snONLY1<Esc>'
+    vim.wait(50, function() return false end)
+    equal(vim.api.nvim_buf_get_lines(0, 0, -1, false), { 'ONLY1 bar ONLY1', 'baz foo qux' })
+    equal(#vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, {}), 0)
+    vim.o.clipboard = 'unnamedplus'
     vim.cmd 'bwipeout!'
 
     -- Neovim 0.13: scrolloffpad, autoread option, and lazy-loaded Undotree / DiffTool.

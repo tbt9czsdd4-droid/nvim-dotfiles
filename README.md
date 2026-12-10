@@ -159,6 +159,7 @@ pausing shows the available follow-up keys.
 | `<leader>sw`, `<leader>st` | Grep word or selection / TODO, FIXME, HACK, NOTE |
 | `<leader>sB`, `<leader>sb` | Grep open buffers (including unsaved text) / current buffer |
 | `<leader>sr` | Search and replace in the workspace |
+| `<leader>sn` | Change all matches of the current search (`*` or `/`) live with multicursors (selection-scoped in Visual mode) |
 | `<leader>sR` | Resume the last picker |
 | `<leader>sd`, `<leader>sD`, `<leader>ss`, `<leader>sS` | Diagnostics / buffer diagnostics / symbols / workspace symbols |
 | `<leader>sk`, `<leader>sh`, `<leader>su`, `<leader>s"` | Keymaps / help / undo tree (`:Undotree`) / registers |
@@ -194,6 +195,7 @@ Buffer grep skips files over 5 MiB.
 | `<Tab>` | Snippet jump, otherwise tab out of brackets |
 | `<C-j>`, `<C-k>` (also `<C-n>`/`<C-p>`, Up/Down) | Next / previous completion; `<C-k>` toggles signature help when the menu is closed |
 | `Q`, `{Visual}Q`, `zq{motion}`, `gQ`, `q=`, `[C`/`]C`, `<Esc>` | Native multicursors: toggle / per-line / at motion / restore last / follow mode / jump / clear (also clears search highlight while `<C-h/j/k/l>` keep window navigation) |
+| `*` then `<leader>sn` | Highlight word under cursor, then replace all matches live (single `<Esc>` finishes and clears cursors) |
 
 When multiple cursors are active, Lualine shows an `MC N` badge. Neovim 0.13's
 built-in `dir.lua` is disabled so `mini.files` and folder workspaces remain in

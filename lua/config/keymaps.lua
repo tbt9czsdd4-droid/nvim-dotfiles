@@ -6,6 +6,34 @@ map('n', '<Esc>', function()
     vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
 end, { desc = 'Clear search highlight and multicursors' })
 
+-- After `*` or `/`, change every search match live with multicursors (whole buffer in Normal,
+-- selection in Visual), leaving the clipboard untouched and clearing cursors on the first <Esc>.
+local mc_replace_group = vim.api.nvim_create_augroup('multicursor-search-replace', { clear = true })
+map({ 'n', 'x' }, '<leader>sn', function()
+    local pattern = vim.fn.getreg '/'
+    if pattern == '' or vim.fn.search(pattern, 'nw') == 0 then
+        vim.schedule(function() vim.notify('No matches for current search', vim.log.levels.INFO) end)
+        return ''
+    end
+    local buf = vim.api.nvim_get_current_buf()
+    vim.api.nvim_clear_autocmds { group = mc_replace_group }
+    vim.api.nvim_create_autocmd('InsertLeave', {
+        group = mc_replace_group,
+        buffer = buf,
+        once = true,
+        callback = function()
+            vim.schedule(function()
+                if vim.api.nvim_buf_is_valid(buf) then vim.api.nvim_buf_clear_namespace(buf, mc_ns, 0, -1) end
+                vim.cmd.nohlsearch()
+            end)
+        end,
+    })
+    vim.schedule(function()
+        if vim.api.nvim_get_mode().mode:sub(1, 1) ~= 'i' then vim.api.nvim_clear_autocmds { group = mc_replace_group } end
+    end)
+    return 'zqngv"_c'
+end, { expr = true, remap = false, desc = 'Change all search matches' })
+
 map({ 'n', 'x' }, 'j', "v:count == 0 ? 'gj' : 'j'", {
     expr = true,
     silent = true,
