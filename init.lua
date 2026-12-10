@@ -4,6 +4,8 @@ vim.loader.enable()
 vim.g.mapleader = ' '
 vim.g.maplocalleader = '\\'
 vim.g.have_nerd_font = true
+-- Disable Neovim 0.13's built-in directory explorer so mini.files and folder workspaces own directory arguments.
+vim.g.loaded_nvim_dir_plugin = 1
 
 -- Experimental UI is optional across Neovim versions.
 local ui_ok, ui2 = pcall(require, 'vim._core.ui2')

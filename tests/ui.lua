@@ -101,10 +101,11 @@ local function start(name, width, ssh, fresh)
     vim.fn.mkdir(base .. '/' .. name, 'p')
     if fresh then
         env.XDG_DATA_HOME = base .. '/' .. name .. '/data'
-        vim.fn.mkdir(env.XDG_DATA_HOME .. '/nvim/site', 'p')
-        assert(vim.uv.fs_symlink(data .. '/site/pack', env.XDG_DATA_HOME .. '/nvim/site/pack'))
+        local appname = vim.fs.basename(data)
+        vim.fn.mkdir(env.XDG_DATA_HOME .. '/' .. appname .. '/site', 'p')
+        assert(vim.uv.fs_symlink(data .. '/site/pack', env.XDG_DATA_HOME .. '/' .. appname .. '/site/pack'))
     end
-    local command = { 'nvim', '--embed', '-i', 'NONE', '-u', config .. '/init.lua' }
+    local command = { vim.v.progpath, '--embed', '-i', 'NONE', '-u', config .. '/init.lua' }
     if not ssh then vim.list_extend(command, { '--cmd', 'lua vim.env.SSH_CONNECTION=nil; vim.env.SSH_TTY=nil' }) end
     -- Record the parsers a new host would install instead of building them.
     if fresh then
@@ -118,7 +119,11 @@ local function start(name, width, ssh, fresh)
     stdin, stdout, errorpipe = vim.uv.new_pipe(), vim.uv.new_pipe(), vim.uv.new_pipe()
     table.remove(command, 1)
     child = assert(
-        vim.uv.spawn('nvim', { args = command, env = environment, stdio = { stdin, stdout, errorpipe } }, vim.schedule_wrap(function(code) exited = code end))
+        vim.uv.spawn(
+            vim.v.progpath,
+            { args = command, env = environment, stdio = { stdin, stdout, errorpipe } },
+            vim.schedule_wrap(function(code) exited = code end)
+        )
     )
     stdout:read_start(vim.schedule_wrap(receive))
     errorpipe:read_start(vim.schedule_wrap(function(_, bytes)
@@ -254,6 +259,20 @@ local ok, err = xpcall(function()
             assert(lua [=[return not vim.api.nvim_exec2('messages', { output = true }).output:find('is empty', 1, true)]=])
             lua [=[vim.cmd('bwipeout!')]=]
         end
+        -- Scroll to EOF with scrolloffpad = 8 + treesitter-context (+ mini.animate locally).
+        lua [[
+            local lines = { 'local function demo()' }
+            for i = 1, 60 do lines[#lines + 1] = '    local v' .. i .. ' = ' .. i end
+            lines[#lines + 1] = 'end'
+            vim.cmd.enew()
+            vim.bo.filetype = 'lua'
+            vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+        ]]
+        input 'G'
+        vim.wait(200, function() return false end)
+        assert(lua [=[return vim.o.scrolloffpad == 8 and vim.api.nvim_win_get_cursor(0)[1] == 62]=])
+        lua [=[vim.cmd('bwipeout!')]=]
+
         -- Alt+Shift+h reorders buffer tabs; the order survives reopening the workspace.
         lua([[local root = ...; vim.cmd.edit(root .. '/sample.txt'); vim.cmd.edit(root .. '/second.txt')]], { base .. '/project' })
         local function order()

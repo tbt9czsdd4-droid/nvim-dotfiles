@@ -176,7 +176,7 @@ function M.open_directory(path, opts)
             -- Not silent!: restoration errors must be reported.
             local ok, err = pcall(vim.cmd, 'source ' .. vim.fn.fnameescape(file))
             vim.api.nvim_set_current_dir(path)
-            -- :mksession scripts contain :only, which also closes UI floats.
+            -- :mksession scripts contain :only, which still closes unpinned ui2 floats (dialog/msg/pager).
             -- Recreate those targets before ui2's deferred prompt cleanup runs.
             local ui2 = package.loaded['vim._core.ui2']
             if type(ui2) == 'table' and ui2.check_targets and ui2.cfg.enable ~= false and #vim.api.nvim_list_uis() > 0 then ui2.check_targets() end

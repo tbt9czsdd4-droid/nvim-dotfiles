@@ -1,6 +1,10 @@
 local map = vim.keymap.set
+local mc_ns = vim.api.nvim_create_namespace 'nvim.multicursor'
 
-map('n', '<Esc>', '<cmd>nohlsearch<cr>', { desc = 'Clear search highlight' })
+map('n', '<Esc>', function()
+    vim.cmd.nohlsearch()
+    vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+end, { desc = 'Clear search highlight and multicursors' })
 
 map({ 'n', 'x' }, 'j', "v:count == 0 ? 'gj' : 'j'", {
     expr = true,
@@ -72,8 +76,30 @@ for _, key in ipairs { 'd', 'D', 'c', 'C', 'x', 'X', '<Del>' } do
 end
 map('x', 'p', 'P', { desc = 'Paste without copying selection' })
 
--- Remember where the yank started; the TextYankPost autocmd moves the cursor back.
+-- Remember where a single-cursor yank started; the TextYankPost autocmd moves the cursor back.
 map({ 'n', 'x' }, 'y', function()
-    vim.w.yank_cursor = vim.api.nvim_win_get_cursor(0)
+    if vim.v.cascading or #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 }) > 0 then
+        vim.w.yank_cursor = nil
+    else
+        vim.w.yank_cursor = vim.api.nvim_win_get_cursor(0)
+    end
     return 'y'
 end, { expr = true, desc = 'Yank' })
+
+-- Built-in Neovim 0.13 optional packages, loaded on demand with zero startup cost.
+local function open_undotree()
+    vim.cmd.packadd 'nvim.undotree'
+    require('undotree').open()
+end
+map('n', '<leader>su', open_undotree, { desc = 'Undo tree' })
+vim.api.nvim_create_user_command('Undotree', open_undotree, { desc = 'Toggle built-in undo tree' })
+
+if vim.o.diff then
+    vim.cmd.packadd 'nvim.difftool'
+else
+    vim.api.nvim_create_user_command('DiffTool', function(opts)
+        vim.api.nvim_del_user_command 'DiffTool'
+        vim.cmd.packadd 'nvim.difftool'
+        vim.api.nvim_cmd({ cmd = 'DiffTool', args = opts.fargs }, {})
+    end, { nargs = '*', complete = 'file', desc = 'Compare two files or directories' })
+end

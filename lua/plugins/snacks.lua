@@ -141,7 +141,6 @@ map('n', '<leader>sD', function() Snacks.picker.diagnostics_buffer() end, { desc
 map('n', '<leader>sh', function() Snacks.picker.help() end, { desc = 'Help pages' })
 map('n', '<leader>sk', function() Snacks.picker.keymaps() end, { desc = 'Keymaps' })
 map('n', '<leader>sm', function() Snacks.picker.marks() end, { desc = 'Marks' })
-map('n', '<leader>su', function() Snacks.picker.undo() end, { desc = 'Undo history' })
 map('n', '<leader>?', function() Snacks.picker.keymaps { global = false } end, { desc = 'Buffer-local keymaps' })
 -- Only these shells are bottom splits; lazygit and blame keep their floats.
 local terminal_win = { position = 'bottom', border = 'top', height = 0.3 }

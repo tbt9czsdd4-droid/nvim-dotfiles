@@ -1,14 +1,27 @@
 # Neovim config
 
-A hybrid editor/IDE setup for Neovim 0.12+, with plugins managed by `vim.pack`.
+A hybrid editor/IDE setup for Neovim 0.13+, with plugins managed by `vim.pack`.
 The leader key is Space.
 
 ## Installation
 
-Requires Neovim **0.12 or newer** (checked against 0.12.5), Git, and ripgrep
+Requires Neovim **0.13 or newer** (checked against 0.13.0), Git, and ripgrep
 (14+ for replacement, 15+ recommended). `fd` speeds up file search; `<leader>gg`
 needs lazygit. The terminal
 supplies the Nerd Font, including over SSH.
+
+### Side-by-side 0.13 rollout (local or remote)
+
+To run Neovim 0.13 alongside an existing 0.12 setup without touching `~/.config/nvim`
+or its data/state directories:
+
+1. Extract the official Neovim `0.13.0` tarball into `~/.local/opt/nvim-0.13.0/` and
+   add a wrapper `~/.local/bin/nvim13` that exports `NVIM_APPNAME="${NVIM_APPNAME:-nvim-0.13}"`
+   and execs `~/.local/opt/nvim-0.13.0/bin/nvim "$@"`.
+2. Check out the `nvim-0.13` branch into `~/.config/nvim-0.13` (via `git worktree add ~/.config/nvim-0.13 nvim-0.13`
+   or a separate clone).
+3. Optionally symlink `~/.local/share/nvim/mason` → `~/.local/share/nvim-0.13/mason`
+   to reuse existing Mason LSP/formatter binaries, then run `nvim13` (or `:LockfileSync`).
 
 The theme is `vim-classic`, locally and over SSH: Vim's default colors on the
 terminal's (possibly transparent) background, with floating windows and pickers
@@ -104,8 +117,14 @@ Snapshots live in `stdpath('state')/sessions/`, folder history in
 ## Copy and paste
 
 Only yanking copies. `d`, `D`, `c`, `C`, `x`, `X` and `Del` delete without
-touching the clipboard, and pasting over a selection keeps it. Yanks flash briefly
-and leave the cursor where it was.
+touching the clipboard, and pasting over a selection keeps it. Yanks and pastes
+flash briefly (`vim.hl.hl_op`), and single-cursor yanks leave the cursor where it
+was.
+
+Files modified externally on disk reload automatically via Neovim 0.13's
+filesystem-watcher `autoread` (with `FocusGained` checktime kept as a fallback
+for NFS/SSHFS). `scrolloff = 8` and `scrolloffpad = 8` keep padding around the
+cursor even at the end of a file.
 
 Over SSH, yanks reach your local clipboard through OSC 52, and `p` pastes the last
 yank from this Neovim. Paste text copied on your machine with the terminal's paste
@@ -113,7 +132,7 @@ yank from this Neovim. Paste text copied on your machine with the terminal's pas
 
 ## Keys
 
-Pressing `<leader>`, `[`, `]`, `g`, `z`, `<C-w>`, `'`, `` ` ``, `"` or `<C-r>` and
+Pressing `<leader>`, `[`, `]`, `g`, `z`, `q`, `<C-w>`, `'`, `` ` ``, `"` or `<C-r>` and
 pausing shows the available follow-up keys.
 
 **Buffers and windows**
@@ -142,7 +161,7 @@ pausing shows the available follow-up keys.
 | `<leader>sr` | Search and replace in the workspace |
 | `<leader>sR` | Resume the last picker |
 | `<leader>sd`, `<leader>sD`, `<leader>ss`, `<leader>sS` | Diagnostics / buffer diagnostics / symbols / workspace symbols |
-| `<leader>sk`, `<leader>sh`, `<leader>su`, `<leader>s"` | Keymaps / help / undo history / registers |
+| `<leader>sk`, `<leader>sh`, `<leader>su`, `<leader>s"` | Keymaps / help / undo tree (`:Undotree`) / registers |
 
 File search and grep include hidden files, respect ignore rules, and skip `.git`.
 Buffer grep skips files over 5 MiB.
@@ -157,6 +176,7 @@ Buffer grep skips files over 5 MiB.
 | `<leader>gs`, `<leader>gd` | Git status / diff (workspace) |
 | `<leader>gl`, `<leader>gf` | Repository / current-file history |
 | `<leader>gg`, `<leader>gb`, `<leader>gB` | Lazygit / blame line / permalink to the line or selection (copied to the clipboard over SSH) |
+| `:DiffTool <left> <right>` | Compare two files or directories using built-in `nvim.difftool` (also works with `nvim -d dir1 dir2`) |
 | `[x` | Jump to the pinned function/class header |
 | `[h`, `]h`, `gh`, `gH` | Previous / next hunk; stage / reset a motion (`ghgh`, `gHgh` for a hunk) |
 | `<leader>uf`, `<leader>uF` | Toggle global / buffer autoformat (off by default; `:unlet b:autoformat` restores the global) |
@@ -173,6 +193,11 @@ Buffer grep skips files over 5 MiB.
 | `<M-h/j/k/l>` | Move line or selection |
 | `<Tab>` | Snippet jump, otherwise tab out of brackets |
 | `<C-j>`, `<C-k>` (also `<C-n>`/`<C-p>`, Up/Down) | Next / previous completion; `<C-k>` toggles signature help when the menu is closed |
+| `Q`, `{Visual}Q`, `zq{motion}`, `gQ`, `q=`, `[C`/`]C`, `<Esc>` | Native multicursors: toggle / per-line / at motion / restore last / follow mode / jump / clear (also clears search highlight while `<C-h/j/k/l>` keep window navigation) |
+
+When multiple cursors are active, Lualine shows an `MC N` badge. Neovim 0.13's
+built-in `dir.lua` is disabled so `mini.files` and folder workspaces remain in
+charge of directory arguments.
 
 TODO/FIXME/HACK/NOTE and hex colors are highlighted. Folding is disabled.
 Up to three enclosing function/class headers stay pinned at the top while scrolling.

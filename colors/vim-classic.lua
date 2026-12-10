@@ -31,6 +31,10 @@ hi('TabLineFill',  {})
 -- Terminal windows would show light green behind lualine's transparent middle.
 hi('StatusLineTerm',   { link = 'StatusLine' })
 hi('StatusLineTermNC', { link = 'StatusLineNC' })
+hi('StatusLineRemote', { fg = 'Yellow', bold = true })
+-- Native multicursors: crisp cyan cursors with a subtle blue-grey selection tint.
+hi('MCursor',          { fg = 'Black', bg = 'Cyan', bold = true })
+hi('MCursorVisual',    { fg = 'LightGrey', bg = '#445566' })
 -- NonText is pure blue, too dark for text that has to be read.
 hi('LspInlayHint', { fg = 'Grey' })
 

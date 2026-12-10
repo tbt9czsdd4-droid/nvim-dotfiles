@@ -31,7 +31,9 @@ opt.sessionoptions:append 'globals'
 
 opt.inccommand = 'split'
 opt.cursorline = true
+opt.autoread = true
 opt.scrolloff = 8
+opt.scrolloffpad = 8
 opt.confirm = true
 opt.termguicolors = true
 opt.laststatus = 3

@@ -1,6 +1,7 @@
 local autocmd = vim.api.nvim_create_autocmd
 local augroup = vim.api.nvim_create_augroup
 
+-- Keep as a fallback for NFS/SSHFS where OS fs-watchers behind autoread may not fire.
 autocmd({ 'FocusGained', 'TermClose', 'TermLeave' }, {
     group = augroup('kickstart-checktime', { clear = true }),
     callback = function()
@@ -17,15 +18,18 @@ autocmd('BufReadPost', {
     end,
 })
 
--- Flash yanked text and keep the cursor where the yank started (see `y` in keymaps.lua).
+-- Flash yanked and pasted text, and keep the cursor where single-cursor yanks started (see `y` in keymaps.lua).
+local mc_ns = vim.api.nvim_create_namespace 'nvim.multicursor'
 local yank = augroup('yank-feedback', { clear = true })
-autocmd('TextYankPost', {
+autocmd({ 'TextYankPost', 'TextPutPost' }, {
     group = yank,
-    callback = function()
-        vim.hl.on_yank { timeout = 300 }
+    callback = function(event)
+        vim.hl.hl_op { timeout = 300 }
+        if event.event ~= 'TextYankPost' then return end
         local cursor = vim.w.yank_cursor
         vim.w.yank_cursor = nil
-        if cursor and vim.v.event.operator == 'y' then pcall(vim.api.nvim_win_set_cursor, 0, cursor) end
+        local has_mc = vim.v.cascading or #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 }) > 0
+        if cursor and vim.v.event.operator == 'y' and not has_mc then pcall(vim.api.nvim_win_set_cursor, 0, cursor) end
     end,
 })
 -- A cancelled yank (`y<Esc>`) must not move the cursor on a later one.

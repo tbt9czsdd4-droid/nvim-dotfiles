@@ -274,6 +274,53 @@ local ok, err = xpcall(function()
     vim.bo.fileformat = 'dos'
     assert(x[1].cond() and x[2].cond())
     equal(vim.fn.exists ':LualinePreview', 0)
+
+    -- Neovim 0.13: native multicursors, <Esc> clear, <C-l> window switch, lualine badge, and hl_op on put.
+    local mc_ns = vim.api.nvim_create_namespace 'nvim.multicursor'
+    local mc_badge = require('lualine').get_config().sections.lualine_y[1]
+    vim.cmd.enew()
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'alpha', 'beta', 'gamma' })
+    assert(not mc_badge.cond())
+    vim.api.nvim_win_set_cursor(0, { 1, 0 })
+    keys 'QjQj'
+    equal(#vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, {}), 2)
+    assert(mc_badge.cond())
+    equal(mc_badge[1](), 'MC 3')
+    vim.cmd.vsplit()
+    vim.cmd.wincmd 'h'
+    local left_win = vim.api.nvim_get_current_win()
+    keys '<C-l>'
+    assert(vim.api.nvim_get_current_win() ~= left_win, '<C-l> did not switch window while multicursors were active')
+    vim.cmd.only()
+    keys '<Esc>'
+    equal(#vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, {}), 0)
+    assert(not mc_badge.cond())
+    keys 'gQ'
+    equal(#vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, {}), 2)
+    keys '<Esc>'
+    vim.api.nvim_win_set_cursor(0, { 1, 0 })
+    keys 'yiw'
+    vim.wait(350, function() return false end)
+    keys 'p'
+    local hl_ns = vim.api.nvim_get_namespaces()['nvim.hl.events']
+    assert(hl_ns and #vim.api.nvim_buf_get_extmarks(0, hl_ns, 0, -1, {}) > 0, 'TextPutPost did not highlight pasted text')
+    vim.cmd 'bwipeout!'
+
+    -- Neovim 0.13: scrolloffpad, autoread option, and lazy-loaded Undotree / DiffTool.
+    equal(vim.o.autoread, true)
+    equal(vim.o.scrolloff, 8)
+    equal(vim.o.scrolloffpad, 8)
+    assert(package.loaded['undotree'] == nil and package.loaded['difftool'] == nil)
+    local watched = write(root .. '/watched.txt', { 'before disk edit' })
+    vim.cmd.edit(watched)
+    vim.cmd 'Undotree'
+    equal(vim.bo.filetype, 'nvim-undotree')
+    vim.wait(30, function() return false end)
+    vim.fn.maparg(' su', 'n', false, true).callback()
+    assert(vim.bo.filetype ~= 'nvim-undotree', '<leader>su did not close Undotree')
+    local other_diff = write(root .. '/watched2.txt', { 'other content' })
+    vim.cmd('DiffTool ' .. vim.fn.fnameescape(watched) .. ' ' .. vim.fn.fnameescape(other_diff))
+    assert(package.loaded['difftool'] ~= nil, 'DiffTool did not load nvim.difftool')
 end, debug.traceback)
 sessions.detach()
 if not ok then

@@ -16,7 +16,7 @@ local child
 local function equal(actual, expected) assert(vim.deep_equal(actual, expected), 'Expected ' .. vim.inspect(expected) .. ', got ' .. vim.inspect(actual)) end
 local function lua(code, args) return vim.rpcrequest(child, 'nvim_exec_lua', code, args or {}) end
 local function start(args, prelude)
-    local command = { 'nvim', '--embed', '--headless', '-i', 'NONE', '-u', config .. '/init.lua' }
+    local command = { vim.v.progpath, '--embed', '--headless', '-i', 'NONE', '-u', config .. '/init.lua' }
     if prelude then vim.list_extend(command, { '--cmd', 'lua ' .. prelude }) end
     vim.list_extend(command, args or {})
     child = vim.fn.jobstart(command, {
@@ -44,6 +44,8 @@ local ok, err = xpcall(function()
     stop()
 
     start { folder }
+    equal(lua 'return vim.g.loaded_nvim_dir_plugin', 1)
+    assert(lua [[for _, b in ipairs(vim.api.nvim_list_bufs()) do if vim.bo[b].filetype == 'directory' then return false end end; return true]])
     equal(lua 'return require("config.sessions").owner()', folder)
     equal(lua 'return require("config.project").root()', folder)
     equal(lua 'return Snacks.picker.get()[1].opts.source', 'files')
@@ -148,6 +150,16 @@ local ok, err = xpcall(function()
         { servers }
     )
     assert(lua 'return package.loaded["mason-lspconfig"] == nil')
+    -- Native 0.13 fs-watcher autoread reloads unmodified buffers on external disk edits.
+    lua('vim.cmd.edit(...)', { afile })
+    lua 'vim.wait(100, function() return false end)'
+    vim.fn.writefile({ 'updated externally' }, afile)
+    assert(
+        lua [[return vim.wait(3000, function() return vim.api.nvim_buf_get_lines(0, 0, -1, false)[1] == 'updated externally' end, 50)]],
+        'fs-watcher autoread did not reload file'
+    )
+    vim.fn.writefile({ 'one' }, afile)
+    lua 'vim.cmd.edit()'
     lua 'require("config.sessions").detach()' -- Preserve the initial two-window fixture.
     equal(lua 'return require("lualine").get_config().sections.lualine_c[1]()', 'Standalone')
     stop()
@@ -196,7 +208,7 @@ local ok, err = xpcall(function()
         local code = 'lua vim.defer_fn(function() vim.fn.writefile({vim.json.encode({owner=require("config.sessions").owner() or false, ft=vim.bo.filetype, lines=vim.api.nvim_buf_get_lines(0,0,-1,false)})}, '
             .. string.format('%q', report)
             .. '); vim.cmd("qa!") end, 250)'
-        local result = vim.system({ 'nvim', '--headless', '-i', 'NONE', '-u', config .. '/init.lua', '+' .. code, '-' }, {
+        local result = vim.system({ vim.v.progpath, '--headless', '-i', 'NONE', '-u', config .. '/init.lua', '+' .. code, '-' }, {
             stdin = content,
             env = { XDG_STATE_HOME = state, XDG_CACHE_HOME = base .. '/cache', NVIM_LOG_FILE = base .. '/nvim.log' },
         }):wait(10000)

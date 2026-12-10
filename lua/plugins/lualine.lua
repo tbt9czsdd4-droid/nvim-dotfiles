@@ -9,6 +9,13 @@ local function diff_source()
     }
 end
 
+local mc_ns = vim.api.nvim_create_namespace 'nvim.multicursor'
+
+local function multicursor_badge()
+    local extra = #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, {})
+    return extra > 0 and ('MC ' .. (extra + 1)) or ''
+end
+
 local function workspace_name()
     local owner = require('config.sessions').owner()
     return owner and vim.fs.basename(owner) or 'Standalone'
@@ -36,7 +43,10 @@ require('lualine').setup {
             { 'fileformat', cond = function() return vim.bo.fileformat ~= 'unix' end },
             'filetype',
         },
-        lualine_y = { 'progress' },
+        lualine_y = {
+            { multicursor_badge, cond = function() return multicursor_badge() ~= '' end },
+            'progress',
+        },
         lualine_z = { 'location' },
     },
 }
