@@ -279,6 +279,13 @@ local ok, err = xpcall(function()
             input 'ggjVpjVp'
             assert(lua [=[return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '|') == 'alpha|alpha|alpha|delta']=])
             assert(lua [=[return not vim.api.nvim_exec2('messages', { output = true }).output:find('is empty', 1, true)]=])
+            -- Deletes run by :g do not copy either; a named register and <leader>d cut.
+            lua [=[vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'one', 'two', 'three', 'four' }); vim.cmd 'g/t/normal ciwX']=]
+            assert(lua [=[return vim.fn.getreg('+') == 'alpha\n' and table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '|') == 'one|X|X|four']=])
+            input 'gg"add'
+            assert(lua [=[return vim.fn.getreg('a') == 'one\n' and vim.fn.getreg('+') == 'alpha\n']=])
+            input 'G dd'
+            assert(lua [=[return vim.fn.getreg('+') == 'four\n']=], lua [=[return vim.inspect(vim.fn.getreg('+'))]=])
             lua [=[vim.cmd('bwipeout!')]=]
         end
         -- The bottom terminal is left with Ctrl-K; a float such as Lazygit receives the key itself.

@@ -87,10 +87,17 @@ map('i', '<C-c>', '<Esc>', {
 })
 
 -- Only yanking copies: deleting, changing and pasting over a selection leave
--- the clipboard alone.
+-- the clipboard alone, unless a register is named (`"add`).
 for _, key in ipairs { 'd', 'D', 'c', 'C', 'x', 'X', '<Del>' } do
-    map({ 'n', 'x' }, key, '"_' .. key, { desc = (key:lower() == 'c' and 'Change' or 'Delete') .. ' without copying' })
+    map({ 'n', 'x' }, key, function()
+        local register = vim.v.register
+        -- With 'unnamedplus' a plain delete reports `+`, but `"` before the first command of a
+        -- session, inside `:g ... normal`, and without a clipboard provider.
+        local unnamed = register == '"' or register == '+' and vim.o.clipboard:find 'unnamedplus'
+        return (unnamed and '"_' or '') .. key
+    end, { expr = true, desc = (key:lower() == 'c' and 'Change' or 'Delete') .. ' without copying' })
 end
+map({ 'n', 'x' }, '<leader>d', '"+d', { desc = 'Cut to clipboard' })
 map('x', 'p', 'P', { desc = 'Paste without copying selection' })
 
 -- Remember where a single-cursor yank started; the TextYankPost autocmd moves the cursor back.

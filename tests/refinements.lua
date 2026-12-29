@@ -105,10 +105,6 @@ local ok, err = xpcall(function()
     keys 'ciachanged<Esc>'
     equal(vim.api.nvim_get_current_line(), 'call(changed, second)')
     assert(vim.fn.maparg('s', 'n', false, true).desc == 'Flash')
-    for _, key in ipairs { 'd', 'D', 'c', 'C', 'x', 'X', '<Del>' } do
-        equal(vim.fn.maparg(key, 'n'), '"_' .. key)
-        equal(vim.fn.maparg(key, 'x'), '"_' .. key)
-    end
     equal(vim.fn.maparg('p', 'x'), 'P')
     equal(vim.fn.maparg('<M-H>', 'n'), '<Cmd>BufferLineMovePrev<CR>')
     equal(vim.fn.maparg('<M-L>', 'n'), '<Cmd>BufferLineMoveNext<CR>')
@@ -141,6 +137,30 @@ local ok, err = xpcall(function()
     keys 'Vp'
     equal(vim.api.nvim_buf_get_lines(0, 0, -1, false), { 'alpha beta', 'alpha beta' })
     equal(vim.fn.getreg '"', 'alpha beta\n')
+    -- Every delete and change key leaves the last yank alone, but cuts into a named register.
+    for _, case in ipairs {
+        { 'dw', 'two ' },
+        { 'D', 'two three' },
+        { 'cwX<Esc>', 'two' },
+        { 'CX<Esc>', 'two three' },
+        { 'x', 't' },
+        { 'X', ' ' },
+        { '<Del>', 't' },
+        { 'viwd', 'two', 'viw"ad' },
+        { 'viwcX<Esc>', 'two', 'viw"acX<Esc>' },
+        { 'viwx', 'two', 'viw"ax' },
+    } do
+        for _, named in ipairs { false, true } do
+            vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'one two three' })
+            vim.api.nvim_win_set_cursor(0, { 1, 4 })
+            vim.fn.setreg('a', 'A')
+            vim.fn.setreg('"', 'YANK')
+            keys(named and (case[3] or '"a' .. case[1]) or case[1])
+            assert(vim.api.nvim_get_current_line() ~= 'one two three', case[1])
+            equal({ case[1], vim.fn.getreg 'a' }, { case[1], named and case[2] or 'A' })
+            if not named then equal({ case[1], vim.fn.getreg '"' }, { case[1], 'YANK' }) end
+        end
+    end
     vim.o.clipboard = 'unnamedplus'
     vim.cmd 'bwipeout!'
 

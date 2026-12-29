@@ -104,9 +104,11 @@ Snapshots live in `stdpath('state')/sessions/`, folder history in
 ## Copy and paste
 
 Only yanking copies. `d`, `D`, `c`, `C`, `x`, `X` and `Del` delete without
-touching the clipboard, and pasting over a selection keeps it. Yanks and pastes
-flash briefly (`vim.hl.hl_op`), and single-cursor yanks leave the cursor where it
-was.
+touching the clipboard, and pasting over a selection keeps it. To cut instead, use
+`<leader>d` for the clipboard (`<leader>dd`, `<leader>diw`, or on a selection), or
+name a register: `"add` cuts into `a`. `"+d` still doesn't copy, because Neovim
+can't tell it from a plain `d`. Yanks and pastes flash briefly (`vim.hl.hl_op`),
+and single-cursor yanks leave the cursor where it was.
 
 Files modified externally on disk reload automatically via Neovim 0.13's
 filesystem-watcher `autoread` (with `FocusGained` checktime kept as a fallback
