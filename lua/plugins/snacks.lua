@@ -1,5 +1,8 @@
 local project_root = require('config.project').root
 
+-- Avoid extra redraw traffic over SSH; mini.animate stays off there too.
+if vim.g.is_ssh then vim.g.snacks_animate = false end
+
 require('snacks').setup {
     bigfile = {
         enabled = true,
