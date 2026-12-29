@@ -217,6 +217,7 @@ local ok, err = xpcall(function()
     vim.cmd 'edit!'
     assert(not vim.g.autoformat)
     assert(not vim.lsp.is_enabled 'stylua')
+    assert(vim.lsp.config.angularls.workspace_required)
     assert(vim.lsp.config.rust_analyzer.settings['rust-analyzer'].cargo == nil)
 
     -- Hunk operators update the Git index, then reset buffer text from it.

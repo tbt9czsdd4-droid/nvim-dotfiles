@@ -32,6 +32,9 @@ vim.lsp.config('markdown_oxide', {
     end,
 })
 
+-- Without this it also attaches to TypeScript and HTML files outside Angular projects.
+vim.lsp.config('angularls', { workspace_required = true })
+
 vim.lsp.config('clangd', {
     cmd = {
         'clangd',
