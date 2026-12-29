@@ -242,6 +242,14 @@ local ok, err = xpcall(function()
         input '<Tab>'
         input '<Esc>'
         assert(lua [=[return vim.api.nvim_get_current_line() == 'call(one, two)']=], lua [=[return vim.api.nvim_get_current_line()]=])
+        -- `q` stops a recording, and the macro replays.
+        lua [=[vim.snippet.stop(); vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'one', 'two' }); vim.api.nvim_win_set_cursor(0, { 1, 0 })]=]
+        input 'qaA!<Esc>j'
+        assert(lua [=[return vim.fn.reg_recording() == 'a']=])
+        input 'q'
+        assert(lua [=[return vim.fn.reg_recording() == '' and vim.fn.keytrans(vim.fn.getreg('a')) == 'A!<Esc>j']=], lua [=[return vim.fn.getreg('a')]=])
+        input '@a'
+        assert(lua [=[return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '|') == 'one!|two!']=])
         lua [=[vim.snippet.stop(); vim.api.nvim_buf_set_lines(0,0,-1,false,{'call()'}); vim.api.nvim_win_set_cursor(0,{1,5})]=]
         input 'i<Tab>'
         assert(lua [=[return vim.api.nvim_win_get_cursor(0)[2] == 6 and vim.api.nvim_get_current_line() == 'call()']=])

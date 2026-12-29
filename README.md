@@ -132,7 +132,7 @@ yank from this Neovim. Paste text copied on your machine with the terminal's pas
 
 ## Keys
 
-Pressing `<leader>`, `[`, `]`, `g`, `z`, `q`, `<C-w>`, `'`, `` ` ``, `"` or `<C-r>` and
+Pressing `<leader>`, `[`, `]`, `g`, `z`, `<C-w>`, `'`, `` ` ``, `"` or `<C-r>` and
 pausing shows the available follow-up keys.
 
 **Buffers and windows**
