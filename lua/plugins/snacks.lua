@@ -143,7 +143,17 @@ map('n', '<leader>sk', function() Snacks.picker.keymaps() end, { desc = 'Keymaps
 map('n', '<leader>sm', function() Snacks.picker.marks() end, { desc = 'Marks' })
 map('n', '<leader>?', function() Snacks.picker.keymaps { global = false } end, { desc = 'Buffer-local keymaps' })
 -- Only these shells are bottom splits; lazygit and blame keep their floats.
-local terminal_win = { position = 'bottom', border = 'top', height = 0.3 }
+-- Only they leave with <C-h/j/k/l>, which programs in floats (and other terminals) need themselves.
+local terminal_win = { position = 'bottom', border = 'top', height = 0.3, keys = {} }
+for key, direction in pairs { h = 'left', j = 'lower', k = 'upper', l = 'right' } do
+    terminal_win.keys['window_' .. direction] = {
+        '<C-' .. key .. '>',
+        function() return [[<C-\><C-n><C-w>]] .. key end,
+        mode = 't',
+        expr = true,
+        desc = 'Go to ' .. direction .. ' window',
+    }
+end
 map('n', '<leader>ft', function() Snacks.terminal.toggle(nil, { cwd = project_root(), win = terminal_win }) end, { desc = 'Terminal (project root)' })
 map('n', '<leader>fT', function() Snacks.terminal.toggle(nil, { cwd = vim.uv.cwd(), win = terminal_win }) end, { desc = 'Terminal (cwd)' })
 map('n', '<leader>gs', function() Snacks.picker.git_status { cwd = project_root() } end, { desc = 'Git status (workspace)' })

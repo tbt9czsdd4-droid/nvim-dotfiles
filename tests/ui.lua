@@ -267,6 +267,25 @@ local ok, err = xpcall(function()
             assert(lua [=[return not vim.api.nvim_exec2('messages', { output = true }).output:find('is empty', 1, true)]=])
             lua [=[vim.cmd('bwipeout!')]=]
         end
+        -- The bottom terminal is left with Ctrl-K; a float such as Lazygit receives the key itself.
+        lua [=[vim.cmd.enew(); _G.editor_window = vim.api.nvim_get_current_win(); vim.o.shell = '/bin/sh']=]
+        input ' ft'
+        wait(function() return lua [=[return vim.bo.buftype == 'terminal' and vim.api.nvim_get_mode().mode == 't']=] end, 'Bottom terminal did not open')
+        input '<C-k>'
+        wait(function() return lua [=[return vim.api.nvim_get_current_win() == _G.editor_window]=] end, 'Ctrl-K did not leave the bottom terminal')
+        lua [=[Snacks.terminal({ 'cat', '-v' }, { cwd = vim.fn.getcwd() })]=]
+        wait(
+            function() return lua [=[return vim.api.nvim_win_get_config(0).relative ~= '' and vim.api.nvim_get_mode().mode == 't']=] end,
+            'Float terminal did not open'
+        )
+        input '<C-k>x<CR>'
+        wait(
+            function() return lua [=[return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '|'):find('^Kx', 1, true) ~= nil]=] end,
+            'Float did not receive Ctrl-K'
+        )
+        assert(lua [=[return vim.api.nvim_win_get_config(0).relative ~= '' and vim.api.nvim_get_mode().mode == 't']=])
+        lua [=[for _, terminal in ipairs(Snacks.terminal.list()) do terminal:destroy() end; vim.cmd.stopinsert()]=]
+
         -- Scroll to EOF with scrolloffpad = 8 + treesitter-context (+ mini.animate locally).
         lua [[
             local lines = { 'local function demo()' }

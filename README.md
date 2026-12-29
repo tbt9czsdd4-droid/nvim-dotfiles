@@ -147,7 +147,7 @@ pausing shows the available follow-up keys.
 | `<leader>bl`, `<leader>br` | Delete buffers to the left / right |
 | `<C-h/j/k/l>`, `<C-arrows>` | Move between / resize windows |
 | `<leader>e` | File explorer (mini.files) |
-| `<leader>ft`, `<leader>fT` | Terminal in workspace / cwd |
+| `<leader>ft`, `<leader>fT` | Terminal in workspace / cwd; `<C-h/j/k/l>` leaves it (not in Lazygit or other terminals) |
 
 **Search**
 

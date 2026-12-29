@@ -82,22 +82,6 @@ map('n', '<leader>cd', vim.diagnostic.open_float, { desc = 'Line diagnostics' })
 
 map('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
-map('t', '<C-h>', [[<C-\><C-n><C-w>h]], {
-    desc = 'Go to left window',
-})
-
-map('t', '<C-j>', [[<C-\><C-n><C-w>j]], {
-    desc = 'Go to lower window',
-})
-
-map('t', '<C-k>', [[<C-\><C-n><C-w>k]], {
-    desc = 'Go to upper window',
-})
-
-map('t', '<C-l>', [[<C-\><C-n><C-w>l]], {
-    desc = 'Go to right window',
-})
-
 map('i', '<C-c>', '<Esc>', {
     desc = 'Leave insert mode',
 })
