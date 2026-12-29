@@ -197,7 +197,9 @@ Buffer grep skips files over 5 MiB.
 | `Q`, `{Visual}Q`, `zq{motion}`, `gQ`, `q=`, `[C`/`]C`, `<Esc>` | Native multicursors: toggle / per-line / at motion / restore last / follow mode / jump / clear (also clears search highlight while `<C-h/j/k/l>` keep window navigation) |
 | `*` then `<leader>sn` | Highlight word under cursor, then replace all matches live (single `<Esc>` finishes and clears cursors) |
 
-When multiple cursors are active, Lualine shows an `MC N` badge. Neovim 0.13's
+When multiple cursors are active, Lualine shows an `MC N` badge.
+It also shows `REC @a` while a macro is being recorded into register `a`, and the
+position among the matches of a highlighted search, such as `[2/7]`. Neovim 0.13's
 built-in `dir.lua` is disabled so `mini.files` and folder workspaces remain in
 charge of directory arguments.
 

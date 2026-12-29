@@ -75,6 +75,12 @@ local function snapshot(name)
     end
     vim.fn.writefile(lines, base .. '/' .. name .. '.txt')
 end
+local function screen_has(text)
+    for _, row in pairs(grid) do
+        if table.concat(row):find(text, 1, true) then return true end
+    end
+    return false
+end
 local function stop()
     if child then
         if not exited then stdin:write(vim.mpack.encode { 2, 'nvim_command', { 'qa!' } }) end
@@ -247,10 +253,17 @@ local ok, err = xpcall(function()
         lua [=[vim.snippet.stop(); vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'one', 'two' }); vim.api.nvim_win_set_cursor(0, { 1, 0 })]=]
         input 'qaA!<Esc>j'
         assert(lua [=[return vim.fn.reg_recording() == 'a']=])
+        wait(function() return screen_has 'REC @a' end, 'Recording is not shown in the statusline')
         input 'q'
+        wait(function() return not screen_has 'REC @' end, 'Statusline still shows a finished recording')
         assert(lua [=[return vim.fn.reg_recording() == '' and vim.fn.keytrans(vim.fn.getreg('a')) == 'A!<Esc>j']=], lua [=[return vim.fn.getreg('a')]=])
         input '@a'
         assert(lua [=[return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '|') == 'one!|two!']=])
+        -- The match count follows a search and goes away with its highlight.
+        input 'gg/o<CR>'
+        wait(function() return screen_has '[2/2]' end, 'Search count is not shown in the statusline')
+        input '<Esc>'
+        wait(function() return not screen_has '[2/2]' end, 'Search count outlived the highlight')
         lua [=[vim.snippet.stop(); vim.api.nvim_buf_set_lines(0,0,-1,false,{'call()'}); vim.api.nvim_win_set_cursor(0,{1,5})]=]
         input 'i<Tab>'
         assert(lua [=[return vim.api.nvim_win_get_cursor(0)[2] == 6 and vim.api.nvim_get_current_line() == 'call()']=])
