@@ -10,19 +10,6 @@ Requires Neovim **0.13 or newer** (checked against 0.13.0), Git, and ripgrep
 needs lazygit. The terminal
 supplies the Nerd Font, including over SSH.
 
-### Side-by-side 0.13 rollout (local or remote)
-
-To run Neovim 0.13 alongside an existing 0.12 setup without touching `~/.config/nvim`
-or its data/state directories:
-
-1. Extract the official Neovim `0.13.0` tarball into `~/.local/opt/nvim-0.13.0/` and
-   add a wrapper `~/.local/bin/nvim13` that exports `NVIM_APPNAME="${NVIM_APPNAME:-nvim-0.13}"`
-   and execs `~/.local/opt/nvim-0.13.0/bin/nvim "$@"`.
-2. Check out the `nvim-0.13` branch into `~/.config/nvim-0.13` (via `git worktree add ~/.config/nvim-0.13 nvim-0.13`
-   or a separate clone).
-3. Optionally symlink `~/.local/share/nvim/mason` → `~/.local/share/nvim-0.13/mason`
-   to reuse existing Mason LSP/formatter binaries, then run `nvim13` (or `:LockfileSync`).
-
 The theme is `vim-classic`, locally and over SSH: Vim's default colors on the
 terminal's (possibly transparent) background, with floating windows and pickers
 left transparent. Variables, brackets and operators stay plain, line numbers are
