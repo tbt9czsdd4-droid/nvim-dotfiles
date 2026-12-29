@@ -39,9 +39,9 @@ need Node/npm or Python (`:checkhealth mason`).
 | --- | --- | --- |
 | Config/Lua | `:MasonInstall lua-language-server stylua` | lua luadoc vim vimdoc query |
 | Shell | `:MasonInstall bash-language-server shfmt` | bash |
-| C/C++ | `:MasonInstall clangd clang-format` | c cpp |
+| C/C++ | `clangd` and `clang-format` from the system package manager | c cpp |
 | Python | `:MasonInstall pyright ruff` | python |
-| Rust | `:MasonInstall rust-analyzer` | rust |
+| Rust | `rustup component add rust-analyzer`, so it matches the toolchain | rust |
 | Web | `:MasonInstall vtsls angular-language-server prettier` | javascript jsdoc typescript tsx html angular css scss |
 | Data/Markdown | `:MasonInstall json-lsp yaml-language-server taplo markdown-oxide prettier` | json yaml toml markdown markdown_inline |
 | Build/containers | `:MasonInstall neocmakelsp dockerfile-language-server docker-compose-language-service` | cmake dockerfile yaml |
