@@ -144,6 +144,29 @@ local ok, err = xpcall(function()
     vim.o.clipboard = 'unnamedplus'
     vim.cmd 'bwipeout!'
 
+    -- Diagnostic jumps open the message in a float, without deprecated options.
+    vim.cmd.enew()
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'one', 'two', 'three' })
+    local diagnostics = vim.api.nvim_create_namespace 'config-test'
+    vim.diagnostic.set(diagnostics, 0, { { lnum = 1, col = 0, message = 'on two' }, { lnum = 2, col = 0, message = 'on three' } })
+    local deprecated, deprecate = {}, vim.deprecate
+    vim.deprecate = function(name) deprecated[#deprecated + 1] = name end
+    for _, step in ipairs { { ']d', 2, 'on two' }, { ']d', 3, 'on three' }, { '[d', 2, 'on two' } } do
+        keys(step[1])
+        equal(vim.api.nvim_win_get_cursor(0)[1], step[2])
+        wait(function()
+            local float = vim.b.lsp_floating_preview
+            return float
+                and vim.api.nvim_win_is_valid(float)
+                and table.concat(vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(float), 0, -1, false), '\n'):find(step[3], 1, true) ~= nil
+        end, 'No float after ' .. step[1])
+    end
+    vim.deprecate = deprecate
+    equal(deprecated, {})
+    vim.api.nvim_win_close(vim.b.lsp_floating_preview, true)
+    vim.diagnostic.reset(diagnostics, 0)
+    vim.cmd 'bwipeout!'
+
     -- Highlighting stays active; new windows stay unfolded and snapshots carry no fold state.
     local tsfile = write(root .. '/folds.ts', { 'function example() {', '  const value = 1;', '  return value;', '}', '' })
     vim.cmd.edit(tsfile)

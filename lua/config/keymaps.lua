@@ -69,9 +69,14 @@ map('n', '<leader>ql', function() require('config.sessions').restore_last() end,
 map('n', '<leader>qd', function() require('config.sessions').detach() end, { desc = "Don't save current session" })
 map('n', '<leader>qD', function() require('config.sessions').delete_current() end, { desc = 'Delete current session' })
 
-map('n', '[d', function() vim.diagnostic.jump { count = -1, float = true } end, { desc = 'Previous diagnostic' })
-
-map('n', ']d', function() vim.diagnostic.jump { count = 1, float = true } end, { desc = 'Next diagnostic' })
+local function jump_to_diagnostic(count)
+    vim.diagnostic.jump {
+        count = count,
+        on_jump = function(_, bufnr) vim.diagnostic.open_float { bufnr = bufnr, scope = 'cursor', focus = false } end,
+    }
+end
+map('n', '[d', function() jump_to_diagnostic(-1) end, { desc = 'Previous diagnostic' })
+map('n', ']d', function() jump_to_diagnostic(1) end, { desc = 'Next diagnostic' })
 
 map('n', '<leader>cd', vim.diagnostic.open_float, { desc = 'Line diagnostics' })
 
